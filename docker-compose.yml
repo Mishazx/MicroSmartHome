@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  core:
+    build: ./core
+    env_file: .env
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./core:/app
+
+  plugin_host:
+    build: ./plugin_host
+    env_file: .env
+    depends_on:
+      - core
+      - redis
+    volumes:
+      - ./plugin_host:/app
+      - ./plugins:/plugins
+
+  device_bridge:
+    build: ./device_bridge
+    env_file: .env
+    depends_on:
+      - core
+    volumes:
+      - ./device_bridge:/app
+
+  external_energy:
+    build: ./plugins/external_energy
+    env_file: .env
+    depends_on:
+      - core
+    volumes:
+      - ./plugins/external_energy:/app
+
+volumes:
+  pgdata:

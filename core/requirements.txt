@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+databases[postgresql]
+SQLAlchemy==1.4.49
+asyncpg
+sqladmin
+redis
+pydantic
+httpx
+psycopg2-binary
